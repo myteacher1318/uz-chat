@@ -128,11 +128,15 @@ function leaks(detail: string, secrets: string[]): boolean {
   });
 }
 
+const FILE_TOO_LARGE = "파일이 너무 큽니다. 한 장당 25MB 이하만 올릴 수 있습니다.";
+
 // 입력 검증 오류 중 사용자가 고칠 방법이 분명한 것은 전용 안내를 쓴다.
 const INPUT_ERRORS: Record<string, string> = {
   invalid_edit_strength: "편집 강도는 5~100% 범위여야 합니다. 값을 확인해 주세요.",
   mask_requires_source: "부분 편집에는 원본 이미지가 필요합니다.",
   unsupported_mask: "마스크를 PNG 로 만들지 못했습니다. 부분 편집을 껐다 켠 뒤 다시 칠해 주세요.",
+  // 크기 초과는 413 으로도, 400 + 이 코드로도 올 수 있다 (서버 이전 후 Spark 관리자 안내 2026-11-10)
+  file_too_large: FILE_TOO_LARGE,
 };
 
 function describe(
@@ -154,7 +158,7 @@ function describe(
         ? "결과를 이미 받았거나 만료되었습니다."
         : "작업을 찾을 수 없습니다. 만료되었거나 이미 지워졌습니다.";
     case 413:
-      return "파일이 너무 큽니다. 한 장당 25MB 이하만 올릴 수 있습니다.";
+      return FILE_TOO_LARGE;
     case 429:
       return "이미 진행 중인 작업이 있습니다. 그 작업이 끝난 뒤 다시 시도해 주세요.";
     case 503:
